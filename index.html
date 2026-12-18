@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tseed - typing test</title>
+<meta name="description" content="Tseed is a clean typing test with 200 passages, a PB shadow and speed effects.">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315191e'/%3E%3Cpath d='M32 54V30' stroke='%238fdc6a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 34C32 22 22 14 10 14c0 12 10 20 22 20z' fill='%238fdc6a'/%3E%3Cpath d='M32 30c0-10 8-17 20-17 0 10-8 17-20 17z' fill='%235fbf3f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <a class="logo" href="#" id="logo" aria-label="Tseed home">
+      <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#15191e" stroke="#252c35"/>
+        <path d="M32 54V30" stroke="#8fdc6a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M32 34C32 22 22 14 10 14c0 12 10 20 22 20z" fill="#8fdc6a"/>
+        <path d="M32 30c0-10 8-17 20-17 0 10-8 17-20 17z" fill="#5fbf3f"/>
+      </svg>
+      <span>T<b>seed</b></span>
+    </a>
+    <nav aria-label="Main">
+      <button type="button" class="nav-btn active" data-view="test">Test</button>
+      <button type="button" class="nav-btn" data-view="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ TEST ============ -->
+    <section id="view-test" class="view">
+      <div class="bar">
+        <div class="chips">
+          <span class="chip" id="modeChip">30 seconds</span>
+          <span class="chip shadow-chip" id="shadowChip" hidden>Shadow PB</span>
+        </div>
+        <div class="live">
+          <span class="live-wpm" id="liveWpm" hidden><b id="liveWpmNum">0</b> wpm</span>
+          <span class="timer" id="timer">30</span>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="track-wrap main" id="trackWrap"><div class="track main" id="track"></div></div>
+        <div class="shadow-wrap" id="shadowWrap" hidden>
+          <div class="shadow-label" id="shadowLabel">PB shadow</div>
+          <div class="track-wrap"><div class="track shadow" id="shadowTrack"></div></div>
+        </div>
+        <div class="veil" id="veil" hidden><span>Click here or press any key to keep typing</span></div>
+        <input id="hiddenInput" class="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input">
+      </div>
+
+      <p class="ime-warn" id="imeWarn" hidden>Your keyboard looks like it is in Korean (IME) mode. Press the <kbd>한/영</kbd> key to switch to English.</p>
+      <p class="hints" id="hints"><kbd>Tab</kbd> new passage <span class="dot">&middot;</span> <kbd>Esc</kbd> restart <span class="dot">&middot;</span> <kbd>Backspace</kbd> fix <span class="dot">&middot;</span> <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> delete word</p>
+
+      <section class="results" id="results" hidden aria-live="polite">
+        <div class="res-main">
+          <div class="res-label">WPM</div>
+          <div class="res-big" id="resWpm">0</div>
+          <div class="res-pb" id="resPb">PB 0</div>
+          <div class="new-pb" id="newPb" hidden>New PB!</div>
+        </div>
+        <div class="res-grid">
+          <div class="stat"><div class="stat-label">Accuracy</div><div class="stat-val" id="resAcc">0%</div><div class="stat-sub">letters right at the end</div></div>
+          <div class="stat"><div class="stat-label">Actual accuracy</div><div class="stat-val" id="resActual">0%</div><div class="stat-sub">every wrong key counts, even fixed</div></div>
+          <div class="stat"><div class="stat-label">Wrong letters</div><div class="stat-val" id="resWrong">0</div><div class="stat-sub" id="resWrongSub">0 fixed, 0 left</div></div>
+          <div class="stat"><div class="stat-label">Time</div><div class="stat-val" id="resTime">0s</div><div class="stat-sub" id="resChars">0 letters typed</div></div>
+        </div>
+        <div class="res-actions">
+          <button type="button" class="btn primary" id="btnNext">Next test</button>
+          <button type="button" class="btn" id="btnRetry">Retry passage</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="view-settings" class="view" hidden>
+      <div class="settings">
+        <div class="card">
+          <h2>Test time</h2>
+          <p class="desc">How long one test lasts. <b>Unlimited</b> waits until you finish the whole passage.</p>
+          <div class="seg" id="timeSeg" role="radiogroup" aria-label="Test time">
+            <button type="button" data-time="15">15s</button>
+            <button type="button" data-time="30">30s</button>
+            <button type="button" data-time="60">60s</button>
+            <button type="button" data-time="120">120s</button>
+            <button type="button" data-time="custom">Custom</button>
+            <button type="button" data-time="unlimited">Unlimited</button>
+          </div>
+          <label class="custom-row" id="customRow" hidden>
+            <input type="number" id="customTime" min="5" max="3600" step="1" value="45">
+            <span>seconds (5 to 3600)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div><h2>Show live WPM</h2><p class="desc">Shows your speed while you type. Off means you only see it at the end.</p></div>
+            <button type="button" class="switch" role="switch" id="swWpm" aria-checked="false" aria-label="Show live WPM"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div><h2>Shadow PB</h2><p class="desc">A shadow types the same passage on a row under yours, at your PB speed. Race it!</p></div>
+            <button type="button" class="switch" role="switch" id="swShadow" aria-checked="false" aria-label="Shadow PB"></button>
+          </div>
+          <div class="pb-box">
+            <div><span class="pb-label">Your PB</span> <span class="pb-val" id="pbVal">none yet</span></div>
+            <button type="button" class="btn small danger" id="btnResetPb">Reset PB</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div><h2>No movement</h2><p class="desc">Turns off every movement: no shaking, no rainbow, and the line jumps instead of sliding.</p></div>
+            <button type="button" class="switch" role="switch" id="swMotion" aria-checked="false" aria-label="No movement"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div><h2>Capitals &amp; punctuation</h2><p class="desc">Off makes every passage lowercase with no punctuation.</p></div>
+            <button type="button" class="switch" role="switch" id="swPunct" aria-checked="true" aria-label="Capitals and punctuation"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Speed effects</h2>
+          <p class="desc" id="fxDesc">These happen while you type fast.</p>
+          <ul class="fx-list">
+            <li><span class="fx-num">100+</span> the line shakes</li>
+            <li><span class="fx-num">150+</span> the screen shakes</li>
+            <li><span class="fx-num">200+</span> screen shakes and the text turns rainbow</li>
+            <li><span class="fx-num">300+</span> the text shakes like crazy</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Saving</h2>
+          <p class="desc" id="saveDesc">Saving is off.</p>
+          <button type="button" class="btn small" id="btnSave">Allow saving</button>
+        </div>
+
+        <p class="about">Tseed v1.0 <span class="dot">&middot;</span> <span id="passageCount">200</span> passages <span class="dot">&middot;</span> <a href="https://github.com/Archenied/Tseed" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ COOKIES ============ -->
+<div class="cookie" id="cookie" role="dialog" aria-label="Cookie choice" hidden>
+  <div class="cookie-text">
+    <b>Save your progress?</b>
+    Tseed can use cookies (browser storage) to remember your settings and your PB WPM on this device. Nothing is sent anywhere.
+  </div>
+  <div class="cookie-btns">
+    <button type="button" class="btn" id="cookieNo">No thanks</button>
+    <button type="button" class="btn primary" id="cookieYes">Accept</button>
+  </div>
+</div>
+
+<script src="passages.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
